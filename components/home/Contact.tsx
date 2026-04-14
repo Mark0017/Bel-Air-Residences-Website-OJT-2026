@@ -18,13 +18,24 @@ export default function Contact() {
     setStatus("loading");
 
     try {
-      const res = await fetch("/api/inquire", {
+      const scriptUrl = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+      if (!scriptUrl) throw new Error("No script URL configured.");
+
+      // mode: "no-cors" is required for browser → Google Apps Script requests.
+      // The browser sends the data but cannot read the response — that is expected.
+      await fetch(scriptUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name: fields.name,
+          email: fields.email,
+          phone: fields.phone,
+          message: fields.message,
+          timestamp: new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" }),
+        }),
       });
 
-      if (!res.ok) throw new Error();
       setStatus("success");
       setFields({ name: "", email: "", phone: "", message: "" });
     } catch {

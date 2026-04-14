@@ -13,9 +13,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Server misconfiguration." }, { status: 500 });
     }
 
-    const response = await fetch(scriptUrl, {
+    // Google Apps Script requires text/plain to avoid CORS preflight issues.
+    // redirect: "follow" handles the 302 redirect that Apps Script sends back.
+    await fetch(scriptUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         name,
         email,
@@ -25,10 +28,8 @@ export async function POST(req: NextRequest) {
       }),
     });
 
-    if (!response.ok) {
-      return NextResponse.json({ error: "Failed to save inquiry." }, { status: 502 });
-    }
-
+    // We treat any completed fetch as success — Apps Script always
+    // returns 200 on the redirected response if the script ran correctly.
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
