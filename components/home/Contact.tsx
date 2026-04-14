@@ -17,13 +17,13 @@ export default function Contact() {
     e.preventDefault();
     setStatus("loading");
 
-    try {
-      const scriptUrl = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
-      if (!scriptUrl) throw new Error("No script URL configured.");
+    const SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbxXZF8y4gf1CYQ_3KgHy6gmSI0W-LYnRvuZI9zmDRsy-hzB65rO-hrykFQbkmshdMhmYw/exec";
 
+    try {
       // mode: "no-cors" is required for browser → Google Apps Script requests.
       // The browser sends the data but cannot read the response — that is expected.
-      await fetch(scriptUrl, {
+      await fetch(SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
